@@ -66,11 +66,18 @@ extension Course {
 
 // MARK: - Listes de cours
 
-/// Fusionne les cours présents dans plusieurs agendas et retire les matières masquées.
+/// Index du jour de la semaine : 0 = lundi … 6 = dimanche
+func weekdayIndex(_ date: Date) -> Int {
+    (Calendar.current.component(.weekday, from: date) + 5) % 7
+}
+
+/// Fusionne les cours présents dans plusieurs agendas, retire les matières masquées et les agendas désactivés,
+/// et applique la couleur du jour si l'option est active.
 func visibleCourses(from data: AppData) -> [Course] {
     var merged: [String: Course] = [:]
     var order: [String] = []
-    for c in data.courses where !data.hiddenSubjects.contains(c.title) {
+    for var c in data.courses where !data.hiddenSubjects.contains(c.title) && !data.disabledAgendas.contains(c.calendarName) {
+        if data.colorByDay, data.dayColors.count == 7 { c.colorHex = data.dayColors[weekdayIndex(c.start)] }
         let key = "\(c.title)|\(Int(c.start.timeIntervalSince1970))"
         if var existing = merged[key] {
             let names = existing.calendarName.components(separatedBy: " & ")

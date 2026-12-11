@@ -5,6 +5,7 @@ struct ContentView: View {
     @EnvironmentObject private var store: ScheduleStore
     @AppStorage("viewMode") private var viewMode = "week"
     @AppStorage("showNextBanner") private var showNextBanner = true
+    @Environment(\.openWindow) private var openWindow
 
     @State private var anchor = Calendar.current.startOfDay(for: Date())
     @State private var searchText = ""
@@ -123,6 +124,9 @@ struct ContentView: View {
 
             Button { showStats = true } label: { Image(systemName: "chart.bar") }
                 .help("Statistiques")
+
+            Button { openWindow(id: "freeRooms") } label: { Image(systemName: "door.left.hand.open") }
+                .help("Salles libres (⇧⌘L)")
 
             Button { Task { await store.sync() } } label: {
                 if store.isSyncing {

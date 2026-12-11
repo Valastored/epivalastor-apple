@@ -53,6 +53,11 @@
 		57668684257D826BE8F0A862 /* CourseRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = D055E321CAF3BBFF29FB78D5 /* CourseRules.swift */; };
 		F72F2B20749899334864B76E /* ICSParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = F09EEA5C0804598DEA148202 /* ICSParser.swift */; };
 		A019979D6A9DF01CE97CA8E7 /* CourseActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A4A835EA97D9679112DE290 /* CourseActivityAttributes.swift */; };
+		F88043CCC4887C4ED63C54FA /* ZeusData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EDB4C3FA6193C68EA5CEDC8 /* ZeusData.swift */; };
+		18705D4318E9F9EF0E24F338 /* ZeusData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EDB4C3FA6193C68EA5CEDC8 /* ZeusData.swift */; };
+		17E7F82242E777A9C0BE5C5E /* ZeusDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F18C8DDC8CF09C2D7C23443E /* ZeusDirectory.swift */; };
+		6715D272ADDF48C36BE11E07 /* ZeusDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F18C8DDC8CF09C2D7C23443E /* ZeusDirectory.swift */; };
+		3640F1BFD516ACBB3DD31E74 /* ZeusViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DA698C2C757820552A3D9E6 /* ZeusViews.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -134,6 +139,9 @@
 		A1EA728EC1E90CE062CD580D /* EpiValastorWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = EpiValastorWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		EA97D3A344169EE26FB08ABC /* EpiValastoriOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EpiValastoriOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B7BE6061062A5C458A178190 /* EpiValastoriOSWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = EpiValastoriOSWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5EDB4C3FA6193C68EA5CEDC8 /* ZeusData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZeusData.swift; sourceTree = "<group>"; };
+		F18C8DDC8CF09C2D7C23443E /* ZeusDirectory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZeusDirectory.swift; sourceTree = "<group>"; };
+		1DA698C2C757820552A3D9E6 /* ZeusViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZeusViews.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -204,6 +212,7 @@
 				86300195F9A73B749D5AB76E /* PlanningViews.swift */,
 				B9C70DF0800902072C77CB62 /* SearchStatsViews.swift */,
 				FA1F811119F8678CD2F20360 /* SettingsView.swift */,
+				1DA698C2C757820552A3D9E6 /* ZeusViews.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -215,6 +224,8 @@
 				D055E321CAF3BBFF29FB78D5 /* CourseRules.swift */,
 				F09EEA5C0804598DEA148202 /* ICSParser.swift */,
 				43D750480C01E793063FB7A1 /* Models.swift */,
+				F18C8DDC8CF09C2D7C23443E /* ZeusDirectory.swift */,
+				5EDB4C3FA6193C68EA5CEDC8 /* ZeusData.swift */,
 				75CD02DA8F68F2F2AD2BF754 /* SharedStore.swift */,
 			);
 			path = Shared;
@@ -424,6 +435,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3640F1BFD516ACBB3DD31E74 /* ZeusViews.swift in Sources */,
+				17E7F82242E777A9C0BE5C5E /* ZeusDirectory.swift in Sources */,
+				F88043CCC4887C4ED63C54FA /* ZeusData.swift in Sources */,
 				35ED3F35A350E04278DF2812 /* EpiValastorApp.swift in Sources */,
 				DFCB6C6499F4B6E1588AA82D /* ScheduleStore.swift in Sources */,
 				3BFDC879E36EE2F0B803601F /* ChangeDetector.swift in Sources */,
@@ -458,6 +472,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6715D272ADDF48C36BE11E07 /* ZeusDirectory.swift in Sources */,
+				18705D4318E9F9EF0E24F338 /* ZeusData.swift in Sources */,
 				53079DE62345B6EA77C05E4D /* EpiValastoriOSApp.swift in Sources */,
 				E3DAA9D5334E8795D2DCA9CE /* PhoneContentView.swift in Sources */,
 				9DAC5C41813DE22F22B4BCDC /* PhoneSettingsView.swift in Sources */,
@@ -559,10 +575,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = CQQN3LN5M8;
 				GENERATE_INFOPLIST_FILE = NO;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SDKROOT = macosx;
@@ -585,10 +601,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = CQQN3LN5M8;
 				GENERATE_INFOPLIST_FILE = NO;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SDKROOT = macosx;
@@ -611,10 +627,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = CQQN3LN5M8;
 				GENERATE_INFOPLIST_FILE = NO;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SDKROOT = macosx;
@@ -638,10 +654,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = CQQN3LN5M8;
 				GENERATE_INFOPLIST_FILE = NO;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SDKROOT = macosx;
@@ -665,10 +681,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = CQQN3LN5M8;
 				GENERATE_INFOPLIST_FILE = NO;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SDKROOT = iphoneos;
@@ -691,10 +707,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = CQQN3LN5M8;
 				GENERATE_INFOPLIST_FILE = NO;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SDKROOT = iphoneos;
@@ -720,10 +736,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = CQQN3LN5M8;
 				GENERATE_INFOPLIST_FILE = NO;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SDKROOT = iphoneos;
@@ -747,10 +763,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = CQQN3LN5M8;
 				GENERATE_INFOPLIST_FILE = NO;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SDKROOT = iphoneos;

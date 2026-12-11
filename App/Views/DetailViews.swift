@@ -4,6 +4,7 @@ import SwiftUI
 
 struct CourseDetailView: View {
     @EnvironmentObject private var store: ScheduleStore
+    @ObservedObject private var zeus = ZeusDirectory.shared
     @Environment(\.dismiss) private var dismiss
     let course: Course
 
@@ -38,8 +39,20 @@ struct CourseDetailView: View {
             if !course.displayLocation.isEmpty {
                 LabeledContent("Salle") { Text(course.displayLocation).textSelection(.enabled) }
             }
-            if !course.teacher.isEmpty {
-                LabeledContent("Prof") { Text(course.teacher) }
+            let teachers = course.teachers
+            if !teachers.isEmpty {
+                // Un prof par ligne
+                LabeledContent(teachers.count > 1 ? "Profs" : "Prof") {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        ForEach(teachers, id: \.self) { Text($0) }
+                    }
+                }
+            }
+            let groups = course.groups
+            if !groups.isEmpty {
+                LabeledContent("Avec les classes") {
+                    Text(groups.joined(separator: " · ")).multilineTextAlignment(.trailing)
+                }
             }
             if !course.details.isEmpty {
                 Text("Description").font(.headline)

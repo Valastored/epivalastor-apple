@@ -11,7 +11,7 @@ struct SettingsView: View {
             CalendarAppSettings().tabItem { Label("Calendrier", systemImage: "calendar.badge.plus") }
             AboutSettings().tabItem { Label("À propos", systemImage: "info.circle") }
         }
-        .frame(width: 560, height: 460)
+        .frame(width: 600, height: 540)
     }
 }
 
@@ -23,12 +23,36 @@ private struct CalendarsSettings: View {
     @State private var url = ""
     @State private var colorHex = agendaPalette[0]
     @State private var editing: IcsLink?
+    @State private var showPicker = false
 
     var body: some View {
+        let token = ZeusDirectory.shared.token(from: store.data.links)
         Form {
             Section(editing == nil ? "Ajouter un agenda" : "Modifier l'agenda") {
+                if let token {
+                    // Choix comme sur Zeus : classe, prof ou salle
+                    HStack {
+                        Button {
+                            showPicker = true
+                        } label: {
+                            Label("Choisir dans Zeus (classe, prof, salle)…", systemImage: "list.bullet.indent")
+                        }
+                        Spacer()
+                    }
+                    .sheet(isPresented: $showPicker) {
+                        ZeusPickerView(token: token) { choice in
+                            showPicker = false
+                            name = choice.name
+                            url = choice.url
+                        } onCancel: { showPicker = false }
+                    }
+                }
                 TextField("Nom (ex : EPITA, GDG)", text: $name)
-                TextField("Lien ICS", text: $url)
+                TextField(token == nil ? "Lien ICS" : "Lien ICS (rempli par Zeus, ou un autre agenda)", text: $url)
+                if token == nil {
+                    Text("Colle une première fois un lien ICS de Zeus (« Générer un lien ICS ») : ensuite tu pourras choisir directement les classes, profs et salles.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
                 HStack(spacing: 10) {
                     Text("Couleur")
                     Spacer()
@@ -64,6 +88,12 @@ private struct CalendarsSettings: View {
                 }
                 ForEach(store.data.links) { link in
                     HStack {
+                        // Activer / désactiver l'agenda sans le supprimer
+                        Toggle("", isOn: Binding(get: { store.isEnabled(link) }, set: { store.setAgenda(link, enabled: $0) }))
+                            .toggleStyle(.switch)
+                            .labelsHidden()
+                            .controlSize(.small)
+                            .help(store.isEnabled(link) ? "Désactiver cet agenda" : "Activer cet agenda")
                         Circle().fill(Color(hex: link.colorHex)).frame(width: 12, height: 12)
                         VStack(alignment: .leading) {
                             Text(link.name).bold()
@@ -97,6 +127,7 @@ private struct CalendarsSettings: View {
 // MARK: - Apparence
 
 private struct AppearanceSettings: View {
+    @EnvironmentObject private var store: ScheduleStore
     @AppStorage("theme") private var theme = "system"
     @AppStorage("viewMode") private var viewMode = "week"
     @AppStorage("showNextBanner") private var showNextBanner = true
@@ -119,6 +150,31 @@ private struct AppearanceSettings: View {
             .pickerStyle(.radioGroup)
 
             Toggle("Pastille « prochain cours » en bas du planning", isOn: $showNextBanner)
+
+            Section("Couleurs des cours") {
+                Toggle("Une couleur par jour de la semaine", isOn: Binding(get: { store.data.colorByDay }, set: { store.setColorByDay($0) }))
+                Text(store.data.colorByDay ? "Les cours prennent la couleur de leur jour (aussi dans le widget et la barre des menus)." : "Les cours prennent la couleur de leur agenda.")
+                    .font(.caption).foregroundStyle(.secondary)
+                if store.data.colorByDay {
+                    ForEach(0..<7, id: \.self) { i in
+                        HStack(spacing: 6) {
+                            Text(dayNames[i]).frame(width: 80, alignment: .leading)
+                            Spacer()
+                            ForEach(dayPalette, id: \.self) { hex in
+                                Circle()
+                                    .fill(Color(hex: hex))
+                                    .frame(width: 16, height: 16)
+                                    .overlay(Circle().strokeBorder(Color.primary, lineWidth: store.data.dayColors[i] == hex ? 2 : 0))
+                                    .onTapGesture { store.setDayColor(i, hex: hex) }
+                            }
+                        }
+                    }
+                    HStack {
+                        Spacer()
+                        Button("Couleurs par défaut") { store.resetDayColors() }
+                    }
+                }
+            }
 
             Picker("Barre des menus", selection: $menuBarStyle) {
                 Text("Cours + temps restant").tag("full")

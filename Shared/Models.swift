@@ -42,6 +42,12 @@ struct ScheduleChange: Codable, Hashable, Identifiable {
     var seen: Bool = false
 }
 
+/// Couleurs par défaut du lundi au dimanche (mêmes que sur Android)
+let defaultDayColors = ["4285F4", "34A853", "FF9800", "9C27B0", "EA4335", "00ACC1", "E91E63"]
+/// Couleurs proposées pour les jours
+let dayPalette = ["4285F4", "34A853", "FF9800", "9C27B0", "EA4335", "00ACC1", "E91E63", "795548", "607D8B", "FFC107", "3F51B5", "8BC34A"]
+let dayNames = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
+
 /// Toutes les données de l'app, enregistrées dans un fichier JSON partagé avec le widget.
 struct AppData: Codable {
     var links: [IcsLink] = []
@@ -49,6 +55,12 @@ struct AppData: Codable {
     var changes: [ScheduleChange] = []
     var hiddenSubjects: Set<String> = []
     var lastSync: Date?
+    /// Agendas désactivés (par nom) : cachés partout sans être supprimés
+    var disabledAgendas: Set<String> = []
+    /// Couleur des cours selon le jour de la semaine plutôt que selon l'agenda
+    var colorByDay: Bool = true
+    /// Couleurs du lundi au dimanche (hex RRGGBB)
+    var dayColors: [String] = defaultDayColors
 
     init() {}
 
@@ -60,5 +72,9 @@ struct AppData: Codable {
         changes = try c.decodeIfPresent([ScheduleChange].self, forKey: .changes) ?? []
         hiddenSubjects = try c.decodeIfPresent(Set<String>.self, forKey: .hiddenSubjects) ?? []
         lastSync = try c.decodeIfPresent(Date.self, forKey: .lastSync)
+        disabledAgendas = try c.decodeIfPresent(Set<String>.self, forKey: .disabledAgendas) ?? []
+        colorByDay = try c.decodeIfPresent(Bool.self, forKey: .colorByDay) ?? true
+        let colors = try c.decodeIfPresent([String].self, forKey: .dayColors) ?? defaultDayColors
+        dayColors = colors.count == 7 ? colors : defaultDayColors
     }
 }

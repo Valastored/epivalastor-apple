@@ -135,21 +135,24 @@ struct DayBlockView: View {
         VStack(alignment: .leading, spacing: 0) {
             // En-tête : jour, horaires début – fin, pastilles
             HStack(alignment: .center, spacing: 8) {
+                // Nom du jour seul sur sa ligne, puis la date et les horaires (plus de retour à la ligne bancal)
                 VStack(alignment: .leading, spacing: 2) {
+                    Text(Fmt.dayLong(day).components(separatedBy: " ").first ?? "")
+                        .font(.headline)
+                        .foregroundStyle(isToday ? Color.accentViolet : .primary)
+                        .lineLimit(1)
                     HStack(spacing: 6) {
-                        Text(Fmt.dayLong(day).components(separatedBy: " ").first ?? "")
-                            .font(.headline)
-                            .foregroundStyle(isToday ? Color.accentViolet : .primary)
+                        Text(Fmt.dayLong(day).components(separatedBy: " ").dropFirst().joined(separator: " "))
                         if let first = real.map(\.start).min(), let last = real.map(\.end).max() {
-                            Text("·  \(Fmt.time(first)) – \(Fmt.time(last))")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.secondary)
+                            Text("·  \(Fmt.time(first)) – \(Fmt.time(last))").fontWeight(.semibold)
                         }
                     }
-                    Text(Fmt.dayLong(day).components(separatedBy: " ").dropFirst().joined(separator: " "))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .fixedSize()
                 }
+                .layoutPriority(1)
                 Spacer()
                 if isToday { Chip(text: "Aujourd'hui", color: .accentViolet) }
                 if let h = holidays.first { Chip(text: h.holidayLabel, color: .holidayTeal) }
@@ -204,6 +207,7 @@ struct Chip: View {
 
 struct CourseCardView: View {
     @EnvironmentObject private var store: ScheduleStore
+    @ObservedObject private var zeus = ZeusDirectory.shared
     let course: Course
     @State private var hovering = false
 
@@ -236,10 +240,15 @@ struct CourseCardView: View {
                     if course.isExam && !ongoing { Chip(text: "📝 Examen", color: .examRed) }
                     if ongoing { Chip(text: "🔴 \(Fmt.remaining(course.end.timeIntervalSince(now)))", color: .red) }
                 }
-                let info = [course.displayLocation.isEmpty ? nil : "📍 \(course.displayLocation)",
-                            course.teacher.isEmpty ? nil : "👤 \(course.teacher)"].compactMap { $0 }
-                if !info.isEmpty {
-                    Text(info.joined(separator: "   ")).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                // Salle et prof(s) chacun sur sa ligne, coupés avec « … » s'ils sont trop longs
+                if !course.displayLocation.isEmpty {
+                    Text("📍 \(course.displayLocation)").font(.caption).foregroundStyle(.secondary)
+                        .lineLimit(1).truncationMode(.tail)
+                }
+                let teachers = course.teachers
+                if !teachers.isEmpty {
+                    Text("👤 \(teachers.joined(separator: ", "))").font(.caption).foregroundStyle(.secondary)
+                        .lineLimit(1).truncationMode(.tail)
                 }
             }
             .padding(10)

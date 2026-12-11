@@ -22,6 +22,14 @@ struct EpiValastorApp: App {
             }
         }
 
+        // Salles libres (d'après les réservations Zeus)
+        Window("Salles libres", id: "freeRooms") {
+            FreeRoomsView()
+                .environmentObject(store)
+        }
+        .defaultSize(width: 760, height: 680)
+        .keyboardShortcut("l", modifiers: [.command, .shift])
+
         Settings {
             SettingsView()
                 .environmentObject(store)

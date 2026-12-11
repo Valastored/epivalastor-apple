@@ -26,6 +26,7 @@ final class ScheduleStore: ObservableObject {
     init() {
         data = SharedStore.load()
         visible = visibleCourses(from: data)
+        ZeusDirectory.shared.load()
 
         clockTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.now = Date() }
@@ -110,6 +111,7 @@ final class ScheduleStore: ObservableObject {
             data.changes[i].calendarName = newName
             data.changes[i].colorHex = colorHex
         }
+        if data.disabledAgendas.remove(link.name) != nil { data.disabledAgendas.insert(newName) }
         data.links[idx] = IcsLink(id: link.id, url: newURL, name: newName, colorHex: colorHex)
         persist()
         Task { await sync(force: true) }
@@ -119,8 +121,29 @@ final class ScheduleStore: ObservableObject {
         data.links.removeAll { $0.id == link.id }
         data.courses.removeAll { $0.calendarName == link.name }
         data.changes.removeAll { $0.calendarName == link.name }
+        data.disabledAgendas.remove(link.name)
         persist()
     }
+
+    /// Active / désactive un agenda : désactivé, il est caché partout (planning, widget, Calendrier) mais gardé.
+    func setAgenda(_ link: IcsLink, enabled: Bool) {
+        if enabled { data.disabledAgendas.remove(link.name) } else { data.disabledAgendas.insert(link.name) }
+        persist()
+    }
+
+    func isEnabled(_ link: IcsLink) -> Bool { !data.disabledAgendas.contains(link.name) }
+
+    // MARK: - Couleurs par jour
+
+    func setColorByDay(_ on: Bool) { data.colorByDay = on; persist() }
+
+    func setDayColor(_ index: Int, hex: String) {
+        guard data.dayColors.indices.contains(index) else { return }
+        data.dayColors[index] = hex
+        persist()
+    }
+
+    func resetDayColors() { data.dayColors = defaultDayColors; persist() }
 
     // MARK: - Matières masquées / changements
 
@@ -173,6 +196,9 @@ final class ScheduleStore: ObservableObject {
         if data.links.isEmpty || failures < data.links.count { data.lastSync = now }
         let fresh = data.changes.filter { !changesBefore.contains($0.id) }
         if !fresh.isEmpty { onNewChanges?(fresh) }
+        // Annuaire Zeus (profs, classes, salles libres) : au plus toutes les 12 h, en arrière-plan
+        let currentLinks = data.links
+        Task { await ZeusDirectory.shared.sync(links: currentLinks) }
         syncError = failures > 0 ? "Synchronisation impossible pour \(failures) agenda\(failures > 1 ? "s" : "") : les cours déjà enregistrés sont conservés." : nil
         persist()
     }

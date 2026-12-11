@@ -19,7 +19,7 @@
 | 💻 Mac (macOS 14 Sonoma ou plus récent) | **[EpiValastor-macOS.zip](https://github.com/Valastored/epivalastor-apple/raw/main/download/EpiValastor-macOS.zip)** |
 | 📱 iPhone / iPad (iOS 17 ou plus récent) | **[EpiValastor.ipa](https://github.com/Valastored/epivalastor-apple/raw/main/download/EpiValastor.ipa)** |
 
-Clique sur le nom du fichier : le téléchargement démarre directement. Version actuelle : **1.0**.
+Clique sur le nom du fichier : le téléchargement démarre directement. Versions actuelles : **Mac 1.1** · iPhone / iPad 1.0.
 
 ---
 
@@ -73,6 +73,9 @@ Tu peux ajouter **plusieurs liens** dans l'app (un par groupe ou par agenda), ch
 - **Changements détectés** à chaque synchro (cours ajouté, annulé, déplacé).
 - **Recherche** par matière, prof ou salle · **mini-calendrier** · **statistiques** (heures par matière, avancement…).
 - **Mac** : barre des menus (cours + compte à rebours), widgets du bureau, copie automatique des cours dans l'app **Calendrier** (Réglages › Calendrier).
+- **Mac 1.1** : **couleurs par jour de la semaine** (réglables), **interrupteur par agenda**, **profs et autres classes** de chaque cours
+  (retrouvés grâce aux réservations Zeus), choix d'un agenda **comme sur Zeus** (classes, profs, salles, ouvert sur ING1 PARIS)
+  et fenêtre **Salles libres** (⇧⌘L) : salles rangées par lieu, Paris en haut puis les campus en région.
 - **iPhone / iPad** : **Live Activity** (écran verrouillé + Dynamic Island), widgets écran d'accueil et écran verrouillé,
   notifications (rappel 5–60 min avant, examens la veille à 19 h, changements), synchro en arrière-plan.
 - Thème **Système / Clair / Sombre**, matières masquables, plusieurs agendas avec couleurs.
@@ -100,6 +103,7 @@ open epivalastor-apple/EpiValastor.xcodeproj
 | Dossier | Contenu |
 |---|---|
 | `Shared/` | Modèles, lecteur ICS, règles (examens, fériés), stockage partagé — commun à tout |
+| `Shared/ZeusDirectory.swift`, `Shared/ZeusData.swift` | Annuaire Zeus (salles, profs, classes) et calcul des salles libres |
 | `App/` | App Mac + logique de synchro et vues du planning (réutilisées par l'iPhone) |
 | `iOS/` | App iPhone / iPad : écran principal, réglages, notifications, Live Activity |
 | `Widget/` | Widgets (Mac et iPhone) |
