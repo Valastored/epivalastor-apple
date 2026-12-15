@@ -13,6 +13,11 @@ struct ContentView: View {
     @State private var showStats = false
     @State private var showChanges = false
     @State private var showCalendar = false
+    @State private var show67 = false
+    @AppStorage(AppFeature.storageKey) private var hiddenFeatures = ""
+    @ObservedObject private var friendsStore = FriendsStore.shared
+
+    private func on(_ f: AppFeature) -> Bool { AppFeature.isOn(f, raw: hiddenFeatures) }
     @State private var centerRequest: CenterRequest? = CenterRequest(day: Calendar.current.startOfDay(for: Date()))
 
     var body: some View {
@@ -38,8 +43,13 @@ struct ContentView: View {
             }
         }
         .navigationTitle(title)
-        .searchable(text: $searchText, placement: .toolbar, prompt: "Matière, prof ou salle")
+        .modifier(SearchIfEnabled(enabled: on(.search), text: $searchText))
         .toolbar { toolbar }
+        .overlay {
+            if show67 {
+                SixSevenOverlay { withAnimation { show67 = false } }
+            }
+        }
         .sheet(item: $selected) { CourseDetailView(course: $0) }
         .sheet(isPresented: $showStats) { StatsView() }
         .sheet(isPresented: $showChanges) { ChangesView { course in showChanges = false; jump(to: course.day); selected = course } }
@@ -81,8 +91,11 @@ struct ContentView: View {
             Button { move(-1) } label: { Image(systemName: "chevron.left") }
                 .help(viewMode == "week" ? "Semaine précédente" : "Jour précédent")
                 .keyboardShortcut(.leftArrow, modifiers: .command)
-            Button("Aujourd'hui") { goToday() }
-                .keyboardShortcut("t", modifiers: .command)
+            TodayButton(action: goToday) { withAnimation { show67 = true } }
+                .background {
+                    // Raccourci ⌘T (le bouton visible gère aussi l'appui long)
+                    Button("") { goToday() }.keyboardShortcut("t", modifiers: .command).opacity(0)
+                }
             Button { move(1) } label: { Image(systemName: "chevron.right") }
                 .help(viewMode == "week" ? "Semaine suivante" : "Jour suivant")
                 .keyboardShortcut(.rightArrow, modifiers: .command)
@@ -98,14 +111,34 @@ struct ContentView: View {
         }
 
         ToolbarItemGroup(placement: .primaryAction) {
-            Button { showCalendar.toggle() } label: { Image(systemName: "calendar") }
-                .help("Mini-calendrier")
-                .popover(isPresented: $showCalendar, arrowEdge: .bottom) {
-                    MiniCalendarView(selected: anchor) { day in
-                        showCalendar = false
-                        jump(to: day)
-                    }
+            if on(.friends) {
+                Button { openWindow(id: "friends") } label: {
+                    Image(systemName: "person.2")
+                        .overlay(alignment: .topTrailing) {
+                            let n = friendsStore.inClassCount(at: store.now)
+                            if n > 0 {
+                                Text("\(n)")
+                                    .font(.system(size: 9, weight: .bold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 3)
+                                    .background(Capsule().fill(Color.accentViolet))
+                                    .offset(x: 8, y: -6)
+                            }
+                        }
                 }
+                .help("Mes potes (⌥⌘P)")
+            }
+
+            if on(.calendar) {
+                Button { showCalendar.toggle() } label: { Image(systemName: "calendar") }
+                    .help("Mini-calendrier")
+                    .popover(isPresented: $showCalendar, arrowEdge: .bottom) {
+                        MiniCalendarView(selected: anchor) { day in
+                            showCalendar = false
+                            jump(to: day)
+                        }
+                    }
+            }
 
             Button { showChanges = true } label: {
                 Image(systemName: "bell")
@@ -122,11 +155,15 @@ struct ContentView: View {
             }
             .help("Changements récents")
 
-            Button { showStats = true } label: { Image(systemName: "chart.bar") }
-                .help("Statistiques")
+            if on(.stats) {
+                Button { showStats = true } label: { Image(systemName: "chart.bar") }
+                    .help("Statistiques")
+            }
 
-            Button { openWindow(id: "freeRooms") } label: { Image(systemName: "door.left.hand.open") }
-                .help("Salles libres (⇧⌘L)")
+            if on(.freeRooms) {
+                Button { openWindow(id: "freeRooms") } label: { Image(systemName: "door.left.hand.open") }
+                    .help("Salles libres (⇧⌘L)")
+            }
 
             Button { Task { await store.sync() } } label: {
                 if store.isSyncing {
@@ -142,22 +179,58 @@ struct ContentView: View {
 }
 
 struct EmptyStateView: View {
+    @EnvironmentObject private var store: ScheduleStore
     @Environment(\.openSettings) private var openSettings
+    @State private var picking = false
 
     var body: some View {
+        let token = ZeusDirectory.shared.token(from: store.data.links)
         VStack(spacing: 14) {
             Image(systemName: "calendar.badge.plus")
                 .font(.system(size: 48))
                 .foregroundStyle(Color.accentViolet)
             Text("Aucun agenda pour le moment").font(.title2.bold())
-            Text("Ajoute le lien ICS de ton emploi du temps (Zeus, Hyperplanning…) dans les réglages.")
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            Button("Ajouter un lien ICS") { openSettings() }
-                .buttonStyle(.borderedProminent)
-                .tint(.accentViolet)
+            if token != nil {
+                Text("Choisis ta classe comme sur Zeus, ou colle le lien ICS d'un autre agenda dans les réglages.")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                Button("Choisir mon emploi du temps") { picking = true }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.accentViolet)
+                Button("Ou coller un lien ICS") { openSettings() }
+                    .buttonStyle(.link)
+            } else {
+                Text("Ajoute le lien ICS de ton emploi du temps (Zeus, Hyperplanning…) dans les réglages.")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                Button("Ajouter un lien ICS") { openSettings() }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.accentViolet)
+            }
         }
         .padding(40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .sheet(isPresented: $picking) {
+            if let token {
+                ZeusPickerView(token: token) { choice in
+                    picking = false
+                    store.addLink(url: choice.url, name: choice.name, colorHex: agendaPalette[0])
+                } onCancel: { picking = false }
+            }
+        }
+    }
+}
+
+/// La recherche n'apparaît dans la barre d'outils que si elle n'est pas cachée (Réglages › Fonctions).
+private struct SearchIfEnabled: ViewModifier {
+    let enabled: Bool
+    @Binding var text: String
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.searchable(text: $text, placement: .toolbar, prompt: "Matière, prof ou salle")
+        } else {
+            content
+        }
     }
 }

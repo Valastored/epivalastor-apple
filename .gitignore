@@ -8,3 +8,6 @@ build/
 *.xcarchive
 # macOS
 .DS_Store
+
+# Jeton Zeus (local uniquement)
+Secrets.xcconfig

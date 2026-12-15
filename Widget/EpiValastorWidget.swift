@@ -163,7 +163,7 @@ struct EpiValastorWidgetView: View {
     #endif
 
     private func label(_ course: Course) -> some View {
-        Text(entry.current != nil ? "🔴 EN COURS" : (course.isExam ? "📝 EXAMEN" : "PROCHAIN COURS"))
+        Text(entry.current != nil ? "EN COURS" : (course.isExam ? "EXAMEN" : "PROCHAIN COURS"))
             .font(.caption2.bold())
             .foregroundStyle(entry.current != nil ? Color.red : Color.accentViolet)
     }
@@ -175,7 +175,7 @@ struct EpiValastorWidgetView: View {
                 label(c)
                 Text(c.title).font(.headline).lineLimit(2)
                 if !c.displayLocation.isEmpty {
-                    Text("📍 \(c.displayLocation)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text("\(Image(systemName: "door.left.hand.closed")) \(c.displayLocation)").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 HStack {
@@ -193,8 +193,8 @@ struct EpiValastorWidgetView: View {
             VStack(alignment: .leading, spacing: 3) {
                 label(c)
                 Text(c.title).font(.headline).lineLimit(2)
-                Text(["\(Fmt.time(c.start)) – \(Fmt.time(c.end))", c.displayLocation.isEmpty ? "" : "📍 \(c.displayLocation)"]
-                    .filter { !$0.isEmpty }.joined(separator: " · "))
+                Text(c.displayLocation.isEmpty ? "\(Fmt.time(c.start)) – \(Fmt.time(c.end))"
+                     : "\(Fmt.time(c.start)) – \(Fmt.time(c.end)) · \(Image(systemName: "door.left.hand.closed")) \(c.displayLocation)")
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 if let after = entry.laterToday.first {
                     Text("Puis : \(after.title) à \(Fmt.time(after.start))")
@@ -224,7 +224,7 @@ struct EpiValastorWidgetView: View {
                                 .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         }
                         Spacer()
-                        if l.isExam { Text("📝").font(.caption) }
+                        if l.isExam { Text("Examen").font(.caption2.bold()).foregroundStyle(Color.examRed) }
                     }
                 }
             }

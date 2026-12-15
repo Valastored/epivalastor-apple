@@ -368,7 +368,7 @@ final class CalendarSync: ObservableObject {
     private func apply(_ c: Course, to event: EKEvent) -> Bool {
         let cal = Calendar.current
         let allDay = c.isHoliday
-        let title = c.isExam ? "📝 \(c.title)" : c.title
+        let title = c.isExam ? "Examen : \(c.title)" : c.title
         let location: String? = c.location.isEmpty ? nil : c.location
         let notes = (c.details.isEmpty ? "" : c.details + "\n\n") + "Agenda : \(c.calendarName)"
         var start = c.start

@@ -105,7 +105,10 @@ final class ZeusDirectory: ObservableObject {
                 }
             }
         }
-        return UserDefaults.standard.string(forKey: Self.tokenKey)
+        if let saved = UserDefaults.standard.string(forKey: Self.tokenKey) { return saved }
+        // Sinon le jeton fourni avec l'app (Secrets.xcconfig au moment de la compilation, jamais sur GitHub)
+        let bundled = (Bundle.main.object(forInfoDictionaryKey: "ZeusToken") as? String)?.trimmingCharacters(in: .whitespaces) ?? ""
+        return bundled.isEmpty || bundled.hasPrefix("$(") ? nil : bundled
     }
 
     /// Lien ICS d'une classe, d'un prof ou d'une salle, depuis la rentrée (15 août).

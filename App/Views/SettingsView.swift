@@ -7,6 +7,7 @@ struct SettingsView: View {
             CalendarsSettings().tabItem { Label("Agendas", systemImage: "calendar") }
             AppearanceSettings().tabItem { Label("Apparence", systemImage: "paintpalette") }
             HiddenSubjectsSettings().tabItem { Label("Matières masquées", systemImage: "eye.slash") }
+            FeaturesSettings().tabItem { Label("Fonctions", systemImage: "switch.2") }
             SyncSettings().tabItem { Label("Synchronisation", systemImage: "arrow.triangle.2.circlepath") }
             CalendarAppSettings().tabItem { Label("Calendrier", systemImage: "calendar.badge.plus") }
             AboutSettings().tabItem { Label("À propos", systemImage: "info.circle") }

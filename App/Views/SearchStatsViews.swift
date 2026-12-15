@@ -51,7 +51,7 @@ struct SearchResultsView: View {
                 .pickerStyle(.segmented)
                 .frame(maxWidth: 420)
                 HStack(spacing: 10) {
-                    Toggle("📝 Examens", isOn: $examsOnly).toggleStyle(.button)
+                    Toggle("Examens", isOn: $examsOnly).toggleStyle(.button)
                     Toggle("Cours passés", isOn: $includePast).toggleStyle(.button)
                     Spacer()
                     Text(list.isEmpty ? "Aucun résultat" : "\(list.count)\(list.count == 300 ? "+" : "") résultat\(list.count > 1 ? "s" : "")")

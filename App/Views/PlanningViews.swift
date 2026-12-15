@@ -156,7 +156,7 @@ struct DayBlockView: View {
                 Spacer()
                 if isToday { Chip(text: "Aujourd'hui", color: .accentViolet) }
                 if let h = holidays.first { Chip(text: h.holidayLabel, color: .holidayTeal) }
-                if real.contains(where: \.isExam) { Chip(text: "📝 Examen", color: .examRed) }
+                if real.contains(where: \.isExam) { Chip(text: "Examen", color: .examRed) }
                 if !real.isEmpty {
                     Text("\(real.count) cours").font(.caption).foregroundStyle(.secondary)
                 }
@@ -237,17 +237,17 @@ struct CourseCardView: View {
                     Text(course.title).font(.system(size: 14, weight: .bold)).lineLimit(2)
                     Spacer(minLength: 6)
                     if course.isHoliday { Chip(text: course.holidayLabel, color: .holidayTeal) }
-                    if course.isExam && !ongoing { Chip(text: "📝 Examen", color: .examRed) }
-                    if ongoing { Chip(text: "🔴 \(Fmt.remaining(course.end.timeIntervalSince(now)))", color: .red) }
+                    if course.isExam && !ongoing { Chip(text: "Examen", color: .examRed) }
+                    if ongoing { Chip(text: "\(Fmt.remaining(course.end.timeIntervalSince(now)))", color: .red) }
                 }
                 // Salle et prof(s) chacun sur sa ligne, coupés avec « … » s'ils sont trop longs
                 if !course.displayLocation.isEmpty {
-                    Text("📍 \(course.displayLocation)").font(.caption).foregroundStyle(.secondary)
+                    Text("\(Image(systemName: "door.left.hand.closed")) \(course.displayLocation)").font(.caption).foregroundStyle(.secondary)
                         .lineLimit(1).truncationMode(.tail)
                 }
                 let teachers = course.teachers
                 if !teachers.isEmpty {
-                    Text("👤 \(teachers.joined(separator: ", "))").font(.caption).foregroundStyle(.secondary)
+                    Text("\(Image(systemName: "person")) \(teachers.joined(separator: ", "))").font(.caption).foregroundStyle(.secondary)
                         .lineLimit(1).truncationMode(.tail)
                 }
             }
@@ -287,16 +287,18 @@ struct NextCourseBanner: View {
         let current = pair.current
         if let shown = pair.current ?? pair.next {
             let label: String = {
-                if current != nil { return "🔴 En cours · reste \(Fmt.remaining(shown.end.timeIntervalSince(now)))" }
+                if current != nil { return "En cours · reste \(Fmt.remaining(shown.end.timeIntervalSince(now)))" }
                 let secs = shown.start.timeIntervalSince(now)
-                if secs <= 12 * 3600 { return "⏳ Dans \(Fmt.remaining(secs))" }
+                if secs <= 12 * 3600 { return "Dans \(Fmt.remaining(secs))" }
                 let rel = Fmt.relativeDay(shown.start, now: now)
-                return "📅 \(rel.isEmpty ? "" : rel.capitalizedFirst + " ")à \(Fmt.time(shown.start))"
+                return "\(rel.isEmpty ? "" : rel.capitalizedFirst + " ")à \(Fmt.time(shown.start))"
             }()
             Button { onSelect(shown) } label: {
                 VStack(spacing: 1) {
                     Text(label).font(.caption.bold()).foregroundStyle(current != nil ? Color.red : Color.accentViolet)
-                    Text((shown.isExam ? "📝 " : "") + shown.title + (shown.displayLocation.isEmpty ? "" : " · 📍 \(shown.displayLocation)"))
+                    Text(shown.displayLocation.isEmpty
+                         ? "\(shown.isExam ? "Examen : " : "")\(shown.title)"
+                         : "\(shown.isExam ? "Examen : " : "")\(shown.title) · \(Image(systemName: "door.left.hand.closed")) \(shown.displayLocation)")
                         .font(.callout.weight(.semibold))
                         .lineLimit(1)
                 }

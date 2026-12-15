@@ -54,12 +54,13 @@ struct MenuBarView: View {
         VStack(alignment: .leading, spacing: 10) {
             if let c = shown {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(pair.current != nil ? "🔴 EN COURS" : (c.isExam ? "📝 EXAMEN" : "PROCHAIN COURS"))
+                    Text(pair.current != nil ? "EN COURS" : (c.isExam ? "EXAMEN" : "PROCHAIN COURS"))
                         .font(.caption.bold())
                         .foregroundStyle(pair.current != nil ? Color.red : Color.accentViolet)
                     Text(c.title).font(.headline).lineLimit(2)
-                    Text([Fmt.relativeDay(c.start, now: now).capitalizedFirst, "\(Fmt.time(c.start)) – \(Fmt.time(c.end))", c.displayLocation.isEmpty ? "" : "📍 \(c.displayLocation)"]
-                        .filter { !$0.isEmpty }.joined(separator: " · "))
+                    let when = [Fmt.relativeDay(c.start, now: now).capitalizedFirst, "\(Fmt.time(c.start)) – \(Fmt.time(c.end))"]
+                        .filter { !$0.isEmpty }.joined(separator: " · ")
+                    Text(c.displayLocation.isEmpty ? "\(when)" : "\(when) · \(Image(systemName: "door.left.hand.closed")) \(c.displayLocation)")
                         .font(.caption).foregroundStyle(.secondary)
                     // Compte à rebours en direct
                     HStack(spacing: 4) {

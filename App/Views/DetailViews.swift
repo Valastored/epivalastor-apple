@@ -15,7 +15,7 @@ struct CourseDetailView: View {
                 Text(course.title).font(.title2.bold())
                 Spacer()
                 if course.isHoliday { Chip(text: course.holidayLabel, color: .holidayTeal) }
-                if course.isExam { Chip(text: "📝 Examen", color: .examRed) }
+                if course.isExam { Chip(text: "Examen", color: .examRed) }
             }
 
             // Chaque agenda dans sa propre couleur (« EPITA & GDG »)
@@ -30,22 +30,24 @@ struct CourseDetailView: View {
                 Text(Fmt.dayLong(course.start)).font(.headline)
                 Text(course.isHoliday && course.isAllDay ? "Toute la journée" : "\(Fmt.time(course.start)) – \(Fmt.time(course.end)) · \(Fmt.minutes(course.minutes))")
                 if course.isOngoing(at: now) && !course.isHoliday {
-                    Text("🔴 En cours · reste \(Fmt.remaining(course.end.timeIntervalSince(now)))").foregroundStyle(.red).bold()
+                    Text("En cours · reste \(Fmt.remaining(course.end.timeIntervalSince(now)))").foregroundStyle(.red).bold()
                 } else if course.start > now && course.start.timeIntervalSince(now) < 24 * 3600 {
-                    Text("⏳ Commence dans \(Fmt.remaining(course.start.timeIntervalSince(now)))").bold()
+                    Text("Commence dans \(Fmt.remaining(course.start.timeIntervalSince(now)))").bold()
                 }
             }
 
             if !course.displayLocation.isEmpty {
-                LabeledContent("Salle") { Text(course.displayLocation).textSelection(.enabled) }
+                LabeledContent { Text(course.displayLocation).textSelection(.enabled) } label: { Label("Salle", systemImage: "door.left.hand.closed") }
             }
             let teachers = course.teachers
             if !teachers.isEmpty {
                 // Un prof par ligne
-                LabeledContent(teachers.count > 1 ? "Profs" : "Prof") {
+                LabeledContent {
                     VStack(alignment: .trailing, spacing: 2) {
                         ForEach(teachers, id: \.self) { Text($0) }
                     }
+                } label: {
+                    Label(teachers.count > 1 ? "Profs" : "Prof", systemImage: "person")
                 }
             }
             let groups = course.groups
@@ -139,9 +141,9 @@ private struct ChangeRow: View {
 
     private var label: String {
         switch change.type {
-        case .added: return "🆕 Ajouté"
-        case .removed: return "❌ Annulé"
-        case .modified: return "✏️ Modifié"
+        case .added: return "Ajouté"
+        case .removed: return "Annulé"
+        case .modified: return "Modifié"
         }
     }
 
@@ -164,18 +166,18 @@ private struct ChangeRow: View {
             if let old = change.oldTitle { Text("Ancien nom : \(old)").font(.caption) }
             switch change.type {
             case .added:
-                Text("📅 \(when(change.newStart, change.newEnd)) · 📍 \(change.newLocation ?? "")").font(.caption)
+                Text("\(Image(systemName: "calendar")) \(when(change.newStart, change.newEnd)) · \(Image(systemName: "door.left.hand.closed")) \(change.newLocation ?? "")").font(.caption)
             case .removed:
-                Text("📅 \(when(change.oldStart, change.oldEnd)) · 📍 \(change.oldLocation ?? "")").font(.caption).strikethrough()
+                Text("\(Image(systemName: "calendar")) \(when(change.oldStart, change.oldEnd)) · \(Image(systemName: "door.left.hand.closed")) \(change.oldLocation ?? "")").font(.caption).strikethrough()
             case .modified:
                 if change.oldStart != change.newStart || change.oldEnd != change.newEnd {
-                    Text("📅 \(when(change.oldStart, change.oldEnd))").font(.caption).strikethrough()
-                    Text("➡️ \(when(change.newStart, change.newEnd))").font(.caption.bold())
+                    Text("\(Image(systemName: "calendar")) \(when(change.oldStart, change.oldEnd))").font(.caption).strikethrough()
+                    Text("→ \(when(change.newStart, change.newEnd))").font(.caption.bold())
                 } else {
-                    Text("📅 \(when(change.newStart, change.newEnd))").font(.caption)
+                    Text("\(Image(systemName: "calendar")) \(when(change.newStart, change.newEnd))").font(.caption)
                 }
                 if change.oldLocation != change.newLocation {
-                    Text("📍 \(change.oldLocation ?? "?") ➡️ \(change.newLocation ?? "?")").font(.caption.bold())
+                    Text("\(Image(systemName: "door.left.hand.closed")) \(change.oldLocation ?? "?") → \(change.newLocation ?? "?")").font(.caption.bold())
                 }
             }
         }

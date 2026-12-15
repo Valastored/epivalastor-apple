@@ -30,6 +30,14 @@ struct EpiValastorApp: App {
         .defaultSize(width: 760, height: 680)
         .keyboardShortcut("l", modifiers: [.command, .shift])
 
+        // Mes potes : où ils sont et créneaux libres en commun
+        Window("Mes potes", id: "friends") {
+            FriendsView()
+                .environmentObject(store)
+        }
+        .defaultSize(width: 520, height: 640)
+        .keyboardShortcut("p", modifiers: [.command, .option])
+
         Settings {
             SettingsView()
                 .environmentObject(store)
